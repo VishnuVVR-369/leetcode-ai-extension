@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <script src="../highlight/marked.min.js"></script>
+    <link rel="stylesheet" href="../highlight/github.min.css">
+    <script src="../highlight/highlight.min.js"></script>
+    <style>
+      body {
+        width: 450px;
+        min-height: 500px;
+        padding: 20px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        background: #f8f9fa;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .header h1 {
+        color: #1a73e8;
+        font-size: 20px;
+        margin: 0;
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 500;
+        color: #333;
+      }
+
+      textarea,
+      input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        font-family: inherit;
+        box-sizing: border-box;
+        resize: vertical;
+      }
+
+      textarea:focus,
+      input:focus {
+        outline: none;
+        border-color: #1a73e8;
+        box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.1);
+      }
+
+      #prompt {
+        height: 80px;
+      }
+
+      #question {
+        height: 120px;
+      }
+
+      #code {
+        height: 150px;
+        font-family: "Monaco", "Menlo", "Ubuntu Mono", monospace;
+        font-size: 12px;
+      }
+
+      .button-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      button {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+
+      #refreshBtn {
+        background: #f1f3f4;
+        color: #5f6368;
+      }
+
+      #refreshBtn:hover {
+        background: #e8eaed;
+      }
+
+      #submitBtn {
+        background: #1a73e8;
+        color: white;
+      }
+
+      #submitBtn:hover {
+        background: #1557b0;
+      }
+
+      #submitBtn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
+
+      .loading {
+        display: none;
+        text-align: center;
+        margin: 20px 0;
+        color: #666;
+      }
+
+      .response {
+        margin-top: 20px;
+        padding: 15px;
+        background: white;
+        border-radius: 6px;
+        border: 1px solid #e0e0e0;
+        display: none;
+      }
+
+      .response h3 {
+        margin: 0 0 10px 0;
+        color: #1a73e8;
+        font-size: 16px;
+      }
+
+      .response-content {
+        font-size: 14px;
+        line-height: 1.6;
+        color: #333;
+      }
+
+      /* Markdown styling */
+      .response-content h1,
+      .response-content h2,
+      .response-content h3,
+      .response-content h4,
+      .response-content h5,
+      .response-content h6 {
+        margin: 16px 0 8px 0;
+        color: #1a73e8;
+        font-weight: 600;
+      }
+
+      .response-content h1 { font-size: 18px; }
+      .response-content h2 { font-size: 16px; }
+      .response-content h3 { font-size: 15px; }
+      .response-content h4 { font-size: 14px; }
+      .response-content h5 { font-size: 13px; }
+      .response-content h6 { font-size: 12px; }
+
+      .response-content p {
+        margin: 8px 0;
+      }
+
+      .response-content ul,
+      .response-content ol {
+        margin: 8px 0;
+        padding-left: 24px;
+      }
+
+      .response-content li {
+        margin: 4px 0;
+      }
+
+      .response-content blockquote {
+        margin: 12px 0;
+        padding: 8px 16px;
+        border-left: 4px solid #1a73e8;
+        background: #f8f9fa;
+        color: #666;
+        font-style: italic;
+      }
+
+      .response-content code {
+        background: #f1f3f4;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-family: "Monaco", "Menlo", "Ubuntu Mono", monospace;
+        font-size: 12px;
+        color: #d73a49;
+      }
+
+      .response-content pre {
+        background: #f6f8fa;
+        border: 1px solid #e1e4e8;
+        border-radius: 6px;
+        padding: 16px;
+        margin: 12px 0;
+        overflow-x: auto;
+      }
+
+      .response-content pre code {
+        background: none;
+        padding: 0;
+        color: inherit;
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .response-content strong {
+        font-weight: 600;
+        color: #24292e;
+      }
+
+      .response-content em {
+        font-style: italic;
+        color: #586069;
+      }
+
+      .response-content a {
+        color: #1a73e8;
+        text-decoration: none;
+      }
+
+      .response-content a:hover {
+        text-decoration: underline;
+      }
+
+      .response-content table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 12px 0;
+        font-size: 13px;
+      }
+
+      .response-content th,
+      .response-content td {
+        border: 1px solid #e1e4e8;
+        padding: 8px 12px;
+        text-align: left;
+      }
+
+      .response-content th {
+        background: #f6f8fa;
+        font-weight: 600;
+      }
+
+      .response-content hr {
+        border: none;
+        border-top: 1px solid #e1e4e8;
+        margin: 16px 0;
+      }
+
+      .error {
+        background: #fef7f0;
+        border-color: #f9ab00;
+        color: #b06000;
+      }
+
+      .api-key-section {
+        margin-bottom: 20px;
+        padding: 15px;
+        background: white;
+        border-radius: 6px;
+        border: 1px solid #e0e0e0;
+      }
+
+      .api-key-section h3 {
+        margin: 0 0 10px 0;
+        font-size: 14px;
+        color: #333;
+      }
+
+      #apiKey {
+        font-family: monospace;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>🤖 LeetCode AI Helper</h1>
+    </div>
+
+    <div class="api-key-section">
+      <h3>OpenAI API Key</h3>
+      <input
+        type="password"
+        id="apiKey"
+        placeholder="Enter your OpenAI API key"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="prompt">Prompt for AI:</label>
+      <textarea
+        id="prompt"
+        placeholder="e.g., Explain this solution step by step, or Find bugs in my code, or Optimize this solution..."
+      ></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="question">LeetCode Problem:</label>
+      <textarea
+        id="question"
+        placeholder="Problem description will be auto-filled..."
+      ></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="code">Your Code:</label>
+      <textarea
+        id="code"
+        placeholder="Your code will be auto-filled..."
+      ></textarea>
+    </div>
+
+    <div class="button-group">
+      <button id="refreshBtn">🔄 Refresh Data</button>
+      <button id="submitBtn">✨ Ask AI</button>
+    </div>
+
+    <div class="loading" id="loading">
+      <div>🤔 AI is thinking...</div>
+    </div>
+
+    <div class="response" id="response">
+      <h3>AI Response:</h3>
+      <div class="response-content" id="responseContent"></div>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
